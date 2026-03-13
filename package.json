@@ -1,0 +1,13 @@
+{
+  "name": "black-mirror-storyboard",
+  "version": "1.0.0",
+  "description": "The Black Mirror Storyboard Project - Teaching Resource",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve ."
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "serve": "^14.2.1"
+  }
+}

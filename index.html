@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Black Mirror Storyboard Project</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Roboto+Mono:wght@300;400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: #050505;
+        color: #ffffff;
+        font-family: 'Space Grotesk', sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden; /* Prevent scrolling for the slideshow */
+        height: 100vh;
+    }
+    .slide-section {
+        width: 100vw;
+        height: 100vh;
+        position: absolute;
+        top: 0;
+        left: 0;
+        background-color: #000000;
+        border: none;
+        margin-bottom: 0;
+        flex-shrink: 0;
+        overflow: hidden;
+        display: none !important; /* Force hide */
+        justify-content: center;
+        align-items: center;
+        z-index: 1;
+    }
+    .slide-section.active {
+        display: flex !important; /* Force show */
+        z-index: 2;
+    }
+
+    /* Container to keep content centered within 1280x720 aspect ratio */
+    .slide-content {
+        width: 1280px;
+        height: 720px;
+        position: relative;
+        background-color: #000000;
+        border: 1px solid #333;
+        flex-shrink: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Navigation UI */
+    .nav-controls {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 20px;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 10px 25px;
+        border-radius: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(15px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .nav-btn {
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 20px;
+        cursor: pointer;
+        opacity: 0.7;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+    }
+    .nav-btn:hover {
+        opacity: 1;
+        color: #00f0ff;
+        transform: scale(1.1);
+    }
+    .slide-indicator {
+        color: #fff;
+        font-family: 'Roboto Mono', monospace;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        min-width: 60px;
+        justify-content: center;
+        border-left: 1px solid #444;
+        border-right: 1px solid #444;
+        margin: 0 10px;
+    }
+
+    /* Template Mode Styles */
+    .template-toggle {
+        background: #00f0ff;
+        color: #000;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-family: 'Roboto Mono', monospace;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-transform: uppercase;
+    }
+    .template-toggle.active {
+        background: #ff003c;
+        color: #fff;
+    }
+    [contenteditable="true"] {
+        border: 1px dashed #555;
+        padding: 2px;
+        outline: none;
+        transition: border-color 0.3s;
+    }
+    [contenteditable="true"]:focus {
+        border-color: #00f0ff;
+        background: rgba(0, 240, 255, 0.05);
+    }
+    .image-upload-placeholder {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0,0,0,0.8);
+        cursor: pointer;
+        z-index: 30;
+    }
+    body.template-mode .image-upload-placeholder {
+        display: flex;
+    }
+    body.template-mode .nose-accent {
+        color: #00f0ff;
+    }
+    
+    /* Responsive adjustment for storyboard panels */
+    #s4 .sb-grid { 
+        flex: 1; 
+        padding: 20px 40px; 
+        display: grid; 
+        grid-template-columns: repeat(3, 1fr); 
+        grid-template-rows: repeat(2, 1fr); 
+        gap: 20px; 
+        z-index: 10;
+        overflow-y: auto; /* Allow internal scrolling if content overflows */
+    }
+    #s4 .panel-card {
+        min-height: 0; /* Allow card to shrink in grid */
+    }
+
+    /* Rest of the original styles... */
+    
+    /* Animations */
+    @keyframes glitch-anim {
+        0% { transform: translate(0) }
+        20% { transform: translate(-2px, 2px) }
+        40% { transform: translate(-2px, -2px) }
+        60% { transform: translate(2px, 2px) }
+        80% { transform: translate(2px, -2px) }
+        100% { transform: translate(0) }
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes scan {
+        0% { top: 0%; opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { top: 100%; opacity: 0; }
+    }
+
+    /* Scoped Styles for Slide 1 */
+    #s1 .grid-line-h { position: absolute; left: 0; width: 100%; height: 1px; background-color: #1a1a1a; z-index: 0; }
+    #s1 .grid-line-v { position: absolute; top: 0; height: 100%; width: 1px; background-color: #1a1a1a; z-index: 0; }
+    #s1 .content-wrapper { flex: 1; z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 40px; position: relative; height: 100%; }
+    #s1 .glitch-text { position: relative; font-weight: 700; text-transform: uppercase; letter-spacing: 4px; text-shadow: 2px 0 #ff003c, -2px 0 #00f0ff; animation: glitch-anim 2s infinite linear alternate-reverse; }
+    #s1 .subtitle-glow { color: #a0a0a0; text-shadow: 0 0 5px rgba(255, 255, 255, 0.2); font-family: 'Roboto Mono', monospace; }
+    #s1 .terminal-box { background-color: #0a0a0a; border: 1px solid #333; border-left: 4px solid #ffffff; padding: 24px; margin-top: 40px; max-width: 900px; position: relative; }
+    #s1 .terminal-header { font-family: 'Roboto Mono', monospace; font-size: 12px; color: #666; margin-bottom: 8px; display: flex; justify-content: space-between; border-bottom: 1px solid #222; padding-bottom: 4px; }
+    #s1 .blinking-cursor::after { content: '_'; animation: blink 1s step-end infinite; }
+    #s1 .corner-marker { position: absolute; width: 20px; height: 20px; border-color: #444; border-style: solid; }
+    #s1 .tl { top: 20px; left: 20px; border-width: 2px 0 0 2px; }
+    #s1 .tr { top: 20px; right: 20px; border-width: 2px 2px 0 0; }
+    #s1 .bl { bottom: 20px; left: 20px; border-width: 0 0 2px 2px; }
+    #s1 .br { bottom: 20px; right: 20px; border-width: 0 2px 2px 0; }
+    #s1 .loading-bar-container { width: 200px; height: 4px; background-color: #222; margin-bottom: 20px; }
+    #s1 .loading-bar-fill { width: 65%; height: 100%; background-color: #fff; }
+
+    /* Scoped Styles for Slide 2 */
+    #s2 .left-col { width: 35%; background-color: #0a0a0a; border-right: 1px solid #333; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; padding: 40px; }
+    #s2 .right-col { width: 65%; padding: 50px 60px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+    #s2 .grid-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px); background-size: 40px 40px; z-index: 0; pointer-events: none; }
+    #s2 h1 { font-size: 48px; font-weight: 700; margin: 0; letter-spacing: -1px; text-transform: uppercase; }
+    #s2 h2 { font-family: 'Roboto Mono', monospace; font-size: 18px; color: #00f0ff; margin: 0 0 30px 0; letter-spacing: 2px; text-transform: uppercase; }
+    #s2 .role-card { border: 1px solid #333; background-color: #111; padding: 30px; width: 100%; text-align: center; box-shadow: 0 0 20px rgba(0,0,0,0.8); position: relative; }
+    #s2 .role-card::before { content: ''; position: absolute; top: -1px; left: -1px; width: 10px; height: 10px; border-top: 2px solid #fff; border-left: 2px solid #fff; }
+    #s2 .role-card::after { content: ''; position: absolute; bottom: -1px; right: -1px; width: 10px; height: 10px; border-bottom: 2px solid #fff; border-right: 2px solid #fff; }
+    #s2 .icon-large { font-size: 64px; margin-bottom: 20px; color: #e0e0e0; text-shadow: 0 0 10px rgba(255, 255, 255, 0.3); }
+    #s2 .role-title { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    #s2 .role-subtitle { font-family: 'Roboto Mono', monospace; font-size: 14px; color: #888; }
+    #s2 .module { margin-bottom: 30px; border-left: 2px solid #333; padding-left: 20px; transition: border-color 0.3s; }
+    #s2 .module:hover { border-left-color: #00f0ff; }
+    #s2 .module-label { font-family: 'Roboto Mono', monospace; font-size: 12px; color: #666; margin-bottom: 5px; display: block; }
+    #s2 .module-text { font-size: 16px; line-height: 1.5; color: #ddd; margin: 0; }
+    #s2 .deliverables-box { display: flex; gap: 20px; margin-top: 10px; }
+    #s2 .deliverable-item { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid #333; padding: 15px; display: flex; align-items: flex-start; gap: 15px; }
+    #s2 .deliverable-icon { font-size: 24px; color: #00f0ff; }
+    #s2 .criteria-tag { display: inline-block; background-color: #222; color: #aaa; font-family: 'Roboto Mono', monospace; font-size: 10px; padding: 2px 6px; border-radius: 2px; margin-top: 5px; border: 1px solid #444; }
+    #s2 .glitch-hover:hover { animation: glitch-anim 0.3s cubic-bezier(.25, .46, .45, .94) both infinite; color: #ff003c; }
+    #s2 .scanline { width: 100%; height: 2px; background: rgba(255,255,255,0.1); position: absolute; z-index: 10; animation: scan 8s linear infinite; top: -10px; }
+
+    /* Scoped Styles for Slide 3 */
+    #s3 .bg-grid { position: absolute; width: 100%; height: 100%; background-image: linear-gradient(rgba(30, 30, 30, 0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(30, 30, 30, 0.5) 1px, transparent 1px); background-size: 50px 50px; opacity: 0.1; z-index: 0; pointer-events: none; }
+    #s3 .header { height: 90px; display: flex; align-items: center; justify-content: space-between; padding: 0 50px; border-bottom: 1px solid #333; background-color: #0a0a0a; position: relative; z-index: 10; }
+    #s3 .title-block h1 { font-size: 32px; font-weight: 700; margin: 0; letter-spacing: 1px; text-transform: uppercase; }
+    #s3 .title-block p { font-family: 'Roboto Mono', monospace; font-size: 14px; color: #666; margin: 4px 0 0 0; }
+    #s3 .header-meta { text-align: right; font-family: 'Roboto Mono', monospace; font-size: 12px; color: #444; }
+    #s3 .content-wrapper { flex: 1; padding: 40px 50px; display: flex; flex-direction: column; gap: 30px; z-index: 10; }
+    #s3 .pillars-container { display: flex; gap: 20px; justify-content: space-between; }
+    #s3 .pillar-card { flex: 1; background: rgba(20, 20, 20, 0.8); border: 1px solid #333; padding: 20px; display: flex; align-items: flex-start; gap: 15px; position: relative; transition: all 0.3s ease; }
+    #s3 .pillar-card:hover { border-color: #00f0ff; background: rgba(20, 20, 20, 1); }
+    #s3 .pillar-icon { font-size: 24px; color: #00f0ff; background: rgba(0, 240, 255, 0.1); width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border: 1px solid #00f0ff; }
+    #s3 .pillar-content h3 { font-size: 18px; margin: 0 0 5px 0; font-weight: 600; color: #fff; }
+    #s3 .pillar-content p { font-size: 13px; color: #aaa; margin: 0; line-height: 1.4; }
+    #s3 .spec-sheet-container { flex: 1; border: 1px solid #333; background: #080808; position: relative; overflow: hidden; }
+    #s3 .spec-header { display: flex; background: #111; border-bottom: 1px solid #333; padding: 10px 20px; font-family: 'Roboto Mono', monospace; font-size: 12px; color: #666; text-transform: uppercase; }
+    #s3 .col-beat { width: 15%; }
+    #s3 .col-shot { width: 25%; }
+    #s3 .col-light { width: 30%; }
+    #s3 .col-sound { width: 30%; }
+    #s3 .spec-row { display: flex; padding: 12px 20px; border-bottom: 1px solid #222; font-size: 14px; align-items: center; transition: background 0.2s; }
+    #s3 .spec-row:hover { background: rgba(255, 255, 255, 0.03); }
+    #s3 .beat-badge { font-family: 'Roboto Mono', monospace; font-size: 11px; background: #222; padding: 4px 8px; color: #fff; border-radius: 2px; display: inline-block; border: 1px solid #444; }
+    #s3 .spec-text { color: #ccc; font-family: 'Space Grotesk', sans-serif; }
+    #s3 .spec-highlight { color: #00f0ff; font-weight: 600; }
+    #s3 .spec-warn { color: #ff003c; }
+    #s3 .corner { position: absolute; width: 10px; height: 10px; border-color: #00f0ff; border-style: solid; }
+    #s3 .tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    #s3 .bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    #s3 .section-label { position: absolute; top: -12px; left: 20px; background: #000; padding: 0 10px; font-family: 'Roboto Mono', monospace; font-size: 12px; color: #00f0ff; letter-spacing: 1px; }
+
+    /* Scoped Styles for Slide 4 */
+    #s4 { display: flex; flex-direction: column; }
+    #s4 .bg-grid { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="1" cy="1" r="1" fill="rgba(255, 192, 203, 0.1)"/></svg>'); z-index: 0; pointer-events: none; }
+    #s4 .header { height: 80px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; border-bottom: 1px solid #333; background-color: #0a0a0a; position: relative; z-index: 10; }
+    #s4 .header-title h1 { font-size: 28px; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 15px; }
+    #s4 .nose-accent { color: #ffb7b2; text-shadow: 0 0 10px rgba(255, 183, 178, 0.4); }
+    #s4 .header-meta { font-family: 'Roboto Mono', monospace; font-size: 12px; color: #666; text-align: right; }
+    #s4 .sb-grid { flex: 1; padding: 20px 40px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 20px; z-index: 10; }
+    #s4 .panel-card { background-color: #0e0e0e; border: 1px solid #333; display: flex; flex-direction: column; position: relative; transition: border-color 0.3s; height: 100%; }
+    #s4 .panel-card:hover { border-color: #ffb7b2; }
+    #s4 .visual-frame { height: 160px; background-color: #1a1a1a; border-bottom: 1px solid #333; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    #s4 .visual-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(20%) contrast(110%); transition: transform 0.3s ease; }
+    #s4 .panel-card:hover .visual-frame img { transform: scale(1.05); }
+    #s4 .panel-content { flex: 1; padding: 16px; display: flex; flex-direction: column; }
+    #s4 .beat-label { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: #ffb7b2; text-transform: uppercase; margin-bottom: 8px; display: block; }
+    #s4 .action-text { font-family: 'Inter', sans-serif; font-size: 14px; color: #ddd; line-height: 1.5; margin: 0; }
+    #s4 .panel-num { position: absolute; top: -1px; left: -1px; background: #ffb7b2; color: #000; font-family: 'Roboto Mono', monospace; font-size: 12px; font-weight: 700; padding: 4px 8px; z-index: 20; }
+
+    /* Scoped Styles for Slide 5 */
+    #s5 { display: flex; }
+    #s5 .left-col { width: 35%; background-color: #0a0a0a; border-right: 1px solid #333; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; padding: 40px; }
+    #s5 .right-col { width: 65%; padding: 50px 60px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+    #s5 .grid-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M1 0 L1 40 M0 1 L40 1" stroke="rgba(255,255,255,0.03)" stroke-width="1" fill="none"/></svg>'); background-size: 40px 40px; z-index: 0; pointer-events: none; }
+    #s5 h1 { font-size: 48px; font-weight: 700; margin: 0; letter-spacing: -1px; text-transform: uppercase; }
+    #s5 h2 { font-family: 'Roboto Mono', monospace; font-size: 18px; color: #00f0ff; margin: 0 0 30px 0; letter-spacing: 2px; text-transform: uppercase; }
+    #s5 .role-card { border: 1px solid #333; background-color: #111; padding: 30px; width: 100%; text-align: center; box-shadow: 0 0 20px rgba(0,0,0,0.8); position: relative; z-index: 2; }
+    #s5 .role-card::before { content: ''; position: absolute; top: -1px; left: -1px; width: 10px; height: 10px; border-top: 2px solid #fff; border-left: 2px solid #fff; }
+    #s5 .role-card::after { content: ''; position: absolute; bottom: -1px; right: -1px; width: 10px; height: 10px; border-bottom: 2px solid #fff; border-right: 2px solid #fff; }
+    #s5 .icon-large { font-size: 64px; margin-bottom: 20px; color: #e0e0e0; text-shadow: 0 0 10px rgba(255, 255, 255, 0.3); }
+    #s5 .role-title { font-size: 24px; font-weight: 700; color: #fff; margin: 0 0 5px 0; }
+    #s5 .role-subtitle { font-family: 'Roboto Mono', monospace; font-size: 14px; color: #888; margin: 0; }
+    #s5 .module { margin-bottom: 20px; border-left: 2px solid #333; padding-left: 20px; transition: border-color 0.3s; }
+    #s5 .module:hover { border-left-color: #00f0ff; }
+    #s5 .module-label { font-family: 'Roboto Mono', monospace; font-size: 12px; color: #666; margin-bottom: 5px; display: block; text-transform: uppercase; }
+    #s5 .module-text { font-size: 16px; line-height: 1.5; color: #ddd; margin: 0; }
+    #s5 .time-box { display: flex; gap: 15px; margin-top: 15px; }
+    #s5 .time-item { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid #333; padding: 15px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    #s5 .time-val { font-family: 'Roboto Mono', monospace; font-size: 20px; font-weight: 700; color: #00f0ff; margin-bottom: 5px; }
+    #s5 .time-desc { font-size: 12px; color: #aaa; margin: 0; }
+    #s5 .scanline { width: 100%; height: 2px; background: rgba(255,255,255,0.1); position: absolute; z-index: 10; top: 50%; opacity: 0.1; }
+    #s5 .beat-list { list-style: none; padding: 0; margin: 0; }
+    #s5 .beat-item { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #s5 .beat-title { font-weight: 700; color: #fff; margin-bottom: 5px; display: block; }
+    #s5 .beat-desc { font-size: 14px; color: #aaa; margin: 0; }
+
+    /* Scoped Styles for Slide 6 */
+    #s6 { display: flex; flex-direction: column; }
+    #s6 .bg-pattern { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/svg+xml;utf8,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%231a1a1a" fill-opacity="0.4"><path d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/></g></g></svg>'); z-index: 0; pointer-events: none; }
+    #s6 .content-wrapper { flex: 1; z-index: 10; display: flex; flex-direction: column; padding: 60px 80px; justify-content: center; height: 100%; }
+    #s6 .top-ui { position: absolute; top: 40px; left: 80px; right: 80px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; z-index: 20; }
+    #s6 .ui-tag { font-family: 'Roboto Mono', monospace; font-size: 12px; color: #00f0ff; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+    #s6 .rec-dot { width: 10px; height: 10px; background-color: #ff003c; border-radius: 50%; box-shadow: 0 0 5px #ff003c; }
+    #s6 .quote-box { position: relative; margin: 40px 0; padding: 0 40px; border-left: 4px solid #fff; }
+    #s6 .quote-text { font-size: 42px; font-weight: 300; line-height: 1.3; color: #fff; margin: 0; }
+    #s6 .highlight-glitch { color: #fff; font-weight: 700; text-shadow: 2px 0 #ff003c, -2px 0 #00f0ff; display: inline-block; }
+    #s6 .quote-author { margin-top: 30px; display: flex; align-items: center; gap: 15px; }
+    #s6 .author-line { height: 1px; width: 40px; background-color: #666; }
+    #s6 .author-name { font-family: 'Roboto Mono', monospace; font-size: 14px; color: #aaa; text-transform: uppercase; }
+    #s6 .analysis-panel { background-color: #111; border: 1px solid #333; padding: 25px; margin-top: 40px; position: relative; display: flex; align-items: flex-start; gap: 20px; max-width: 900px; }
+    #s6 .analysis-panel::before { content: ''; position: absolute; top: -1px; left: -1px; width: 20px; height: 20px; border-top: 2px solid #00f0ff; border-left: 2px solid #00f0ff; }
+    #s6 .analysis-icon { font-size: 24px; color: #00f0ff; background: rgba(0, 240, 255, 0.1); padding: 15px; border-radius: 4px; }
+    #s6 .analysis-content h3 { font-family: 'Roboto Mono', monospace; font-size: 14px; color: #666; margin: 0 0 5px 0; text-transform: uppercase; }
+    #s6 .analysis-content p { font-size: 18px; color: #ddd; margin: 0; line-height: 1.5; }
+    #s6 .corner { position: absolute; width: 30px; height: 30px; border: 2px solid #333; z-index: 20; }
+    #s6 .tl { top: 30px; left: 30px; border-right: none; border-bottom: none; }
+    #s6 .tr { top: 30px; right: 30px; border-left: none; border-bottom: none; }
+    #s6 .bl { bottom: 30px; left: 30px; border-right: none; border-top: none; }
+    #s6 .br { bottom: 30px; right: 30px; border-left: none; border-top: none; }
+    #s6 .floating-label { position: absolute; right: 80px; top: 50%; transform: translateY(-50%) rotate(90deg); transform-origin: right center; font-family: 'Roboto Mono', monospace; font-size: 10px; color: #444; letter-spacing: 2px; }
+
+    /* Scoped Styles for Slide 7 */
+    #s7 { display: flex; flex-direction: column; }
+    #s7 .bg-pattern { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="1" height="1" fill="rgba(255,255,255,0.05)"/></svg>'); z-index: 0; pointer-events: none; }
+    #s7 .header { height: 100px; display: flex; align-items: flex-end; padding: 0 60px 20px 60px; border-bottom: 1px solid #333; background-color: #0a0a0a; position: relative; z-index: 10; }
+    #s7 h1 { font-size: 36px; font-weight: 700; margin: 0; letter-spacing: -1px; text-transform: uppercase; color: #fff; display: flex; align-items: center; }
+    #s7 .subtitle { font-family: 'Roboto Mono', monospace; font-size: 14px; color: #00f0ff; margin: 5px 0 0 0; letter-spacing: 2px; text-transform: uppercase; }
+    #s7 .band-badge { background-color: #fff; color: #000; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 24px; padding: 5px 15px; border: 2px solid #00f0ff; box-shadow: 4px 4px 0 #00f0ff; transform: skew(-10deg); }
+    #s7 .content-wrapper { flex: 1; padding: 40px 60px; display: flex; flex-direction: column; gap: 20px; z-index: 10; }
+    #s7 .criteria-row { display: flex; background: #0d0d0d; border: 1px solid #333; min-height: 100px; transition: all 0.3s ease; position: relative; overflow: hidden; }
+    #s7 .criteria-row:hover { border-color: #555; background: #111; transform: translateX(5px); }
+    #s7 .row-id { width: 100px; background: #151515; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid #333; position: relative; }
+    #s7 .row-id::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+    #s7 .border-org::before { background-color: #00f0ff; }
+    #s7 .border-ana::before { background-color: #ff003c; }
+    #s7 .border-prod::before { background-color: #ffff00; }
+    #s7 .border-lang::before { background-color: #00ff66; }
+    #s7 .row-icon { font-size: 24px; margin-bottom: 5px; color: #ddd; }
+    #s7 .row-code { font-family: 'Roboto Mono', monospace; font-size: 12px; font-weight: 700; color: #666; }
+    #s7 .row-title { width: 250px; padding: 0 25px; display: flex; flex-direction: column; justify-content: center; border-right: 1px solid #333; }
+    #s7 .criteria-name { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: #fff; margin: 0; text-transform: uppercase; }
+    #s7 .criteria-sub { font-family: 'Roboto Mono', monospace; font-size: 11px; color: #888; margin: 4px 0 0 0; }
+    #s7 .row-desc { flex: 1; padding: 20px 30px; display: flex; align-items: center; }
+    #s7 .desc-text { font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.5; color: #ccc; margin: 0; }
+    #s7 .highlight { color: #fff; font-weight: 600; background: rgba(255, 255, 255, 0.1); padding: 0 4px; border-radius: 2px; }
+    #s7 .corner-bracket { position: absolute; width: 10px; height: 10px; border: 2px solid #333; pointer-events: none; }
+    #s7 .cb-tl { top: 10px; left: 10px; border-right: 0; border-bottom: 0; }
+    #s7 .cb-tr { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
+    #s7 .cb-bl { bottom: 10px; left: 10px; border-right: 0; border-top: 0; }
+    #s7 .cb-br { bottom: 10px; right: 10px; border-left: 0; border-top: 0; }
+    #s7 .status-bar { height: 30px; background: #0a0a0a; border-top: 1px solid #333; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; font-family: 'Roboto Mono', monospace; font-size: 10px; color: #555; }
+
+    /* Scoped Styles for Slide 8 */
+    #s8 { display: flex; flex-direction: column; }
+    #s8 .bg-tech { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M0 0h1v1H0zM20 20h1v1H20zM40 0h1v1H40zM60 20h1v1H60zM80 0h1v1H80z" fill="rgba(255,255,255,0.05)"/></svg>'); z-index: 0; pointer-events: none; }
+    #s8 .header { height: 90px; display: flex; align-items: center; justify-content: space-between; padding: 0 50px; border-bottom: 1px solid #333; background-color: #080808; position: relative; z-index: 10; }
+    #s8 .header-title h1 { font-size: 32px; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: 1px; color: #fff; display: flex; align-items: center; gap: 15px; }
+    #s8 .header-subtitle { font-family: 'Roboto Mono', monospace; font-size: 14px; color: #00f0ff; margin-top: 4px; letter-spacing: 2px; }
+    #s8 .header-status { font-family: 'Roboto Mono', monospace; font-size: 12px; color: #555; text-align: right; border: 1px solid #333; padding: 5px 10px; }
+    #s8 .content-grid { flex: 1; padding: 30px 50px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 20px; position: relative; z-index: 10; }
+    #s8 .tip-card { background-color: #0d0d0d; border: 1px solid #333; position: relative; padding: 25px; transition: all 0.3s ease; display: flex; flex-direction: column; }
+    #s8 .tip-card:hover { border-color: #00f0ff; background-color: #111; transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0, 240, 255, 0.1); }
+    #s8 .tip-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background-color: #333; transition: background-color 0.3s; }
+    #s8 .tip-card:hover::before { background-color: #00f0ff; }
+    #s8 .card-header { display: flex; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #222; }
+    #s8 .card-icon { font-size: 24px; color: #00f0ff; margin-right: 15px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: rgba(0, 240, 255, 0.05); border: 1px solid #333; }
+    #s8 .card-title { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: #fff; text-transform: uppercase; }
+    #s8 .card-id { margin-left: auto; font-family: 'Roboto Mono', monospace; font-size: 12px; color: #444; }
+    #s8 .tip-list { list-style: none; padding: 0; margin: 0; flex: 1; }
+    #s8 .tip-item { margin-bottom: 12px; display: flex; align-items: flex-start; }
+    #s8 .tip-bullet { color: #00f0ff; margin-right: 10px; font-family: 'Roboto Mono', monospace; font-size: 14px; margin-top: 2px; }
+    #s8 .tip-text { font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.5; color: #ccc; margin: 0; }
+    #s8 .highlight { color: #fff; font-weight: 600; }
+    #s8 .card-warning:hover { border-color: #ff003c; box-shadow: 0 4px 20px rgba(255, 0, 60, 0.1); }
+    #s8 .card-warning:hover::before { background-color: #ff003c; }
+    #s8 .card-warning .card-icon { color: #ff003c; background: rgba(255, 0, 60, 0.05); }
+    #s8 .card-warning .tip-bullet { color: #ff003c; }
+    #s8 .footer-bar { height: 40px; background: #0a0a0a; border-top: 1px solid #333; display: flex; justify-content: space-between; align-items: center; padding: 0 50px; font-family: 'Roboto Mono', monospace; font-size: 10px; color: #666; z-index: 10; }
+    #s8 .corner-deco { position: absolute; width: 10px; height: 10px; border: 2px solid #333; }
+    #s8 .cd-tr { top: 10px; right: 10px; border-left: 0; border-bottom: 0; }
+    #s8 .cd-bl { bottom: 10px; left: 10px; border-right: 0; border-top: 0; }
+
+    /* Scoped Styles for Slide 9 */
+    #s9 { display: flex; flex-direction: column; }
+    #s9 .bg-tech { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/svg+xml;utf8,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><path d="M5 5h2v2H5zM15 5h2v2h-2zM25 5h2v2h-2zM35 5h2v2h-2zM45 5h2v2h-2zM55 5h2v2h-2z" fill="rgba(255,255,255,0.05)"/></svg>'); z-index: 0; pointer-events: none; }
+    #s9 .header { height: 100px; display: flex; align-items: center; justify-content: space-between; padding: 0 60px; border-bottom: 1px solid #333; background-color: #080808; position: relative; z-index: 10; }
+    #s9 .header-text h1 { font-size: 36px; font-weight: 700; margin: 0; text-transform: uppercase; letter-spacing: 1px; color: #fff; display: flex; align-items: center; gap: 15px; }
+    #s9 .header-sub { font-family: 'Roboto Mono', monospace; font-size: 14px; color: #00f0ff; margin-top: 5px; letter-spacing: 2px; }
+    #s9 .btn-start { font-family: 'Roboto Mono', monospace; font-size: 14px; font-weight: 700; color: #000; background-color: #00f0ff; padding: 10px 20px; border: none; text-transform: uppercase; box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.2); }
+    #s9 .content-wrapper { flex: 1; display: flex; padding: 40px 60px; gap: 40px; z-index: 10; position: relative; height: 100%; }
+    #s9 .workflow-col { flex: 3; display: flex; flex-direction: column; justify-content: center; }
+    #s9 .step-container { display: flex; flex-direction: column; gap: 20px; position: relative; padding-left: 20px; }
+    #s9 .step-line { position: absolute; left: 35px; top: 20px; bottom: 20px; width: 2px; background-color: #333; z-index: 0; }
+    #s9 .step-item { display: flex; align-items: center; gap: 20px; position: relative; z-index: 1; }
+    #s9 .step-num { width: 32px; height: 32px; background-color: #000; border: 2px solid #333; color: #666; display: flex; align-items: center; justify-content: center; font-family: 'Roboto Mono', monospace; font-size: 14px; font-weight: 700; transition: all 0.3s; }
+    #s9 .step-item:hover .step-num { border-color: #00f0ff; color: #00f0ff; box-shadow: 0 0 10px rgba(0, 240, 255, 0.2); }
+    #s9 .step-content { background-color: rgba(255, 255, 255, 0.03); border: 1px solid #222; padding: 15px 20px; flex: 1; transition: all 0.3s; }
+    #s9 .step-item:hover .step-content { background-color: rgba(255, 255, 255, 0.08); border-color: #444; transform: translateX(5px); }
+    #s9 .step-title { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 600; color: #fff; margin: 0 0 4px 0; }
+    #s9 .step-desc { font-family: 'Inter', sans-serif; font-size: 13px; color: #aaa; margin: 0; }
+    #s9 .details-col { flex: 2; display: flex; flex-direction: column; gap: 25px; }
+    #s9 .info-box { border: 1px solid #333; background-color: #0a0a0a; padding: 25px; position: relative; }
+    #s9 .box-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #222; }
+    #s9 .box-title { font-family: 'Roboto Mono', monospace; font-size: 14px; color: #00f0ff; text-transform: uppercase; margin: 0; }
+    #s9 .box-icon { color: #00f0ff; font-size: 16px; }
+    #s9 .checklist { list-style: none; padding: 0; margin: 0; }
+    #s9 .check-item { display: flex; align-items: flex-start; margin-bottom: 12px; font-family: 'Inter', sans-serif; font-size: 14px; color: #ddd; line-height: 1.4; }
+    #s9 .check-icon { color: #ff003c; margin-right: 10px; margin-top: 3px; font-size: 12px; }
+    #s9 .corner { position: absolute; width: 10px; height: 10px; border-style: solid; border-color: #fff; }
+    #s9 .tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    #s9 .bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    #s9 .schedule-box { border-color: #ff003c; background-color: rgba(255, 0, 60, 0.02); }
+    #s9 .schedule-box .box-title, #s9 .schedule-box .box-icon { color: #ff003c; }
+    #s9 .footer { height: 40px; background: #000; border-top: 1px solid #333; display: flex; justify-content: space-between; align-items: center; padding: 0 60px; font-family: 'Roboto Mono', monospace; font-size: 10px; color: #444; z-index: 10; }
+    #s9 .blink { animation: blinker 2s linear infinite; }
+</style>
+</head>
+<body>
+
+<section id="s1" class="slide-section active">
+    <div class="slide-content">
+        <div class="grid-line-h" style="top: 20%;"></div>
+        <div class="grid-line-h" style="top: 40%;"></div>
+        <div class="grid-line-h" style="top: 60%;"></div>
+        <div class="grid-line-h" style="top: 80%;"></div>
+        <div class="grid-line-v" style="left: 20%;"></div>
+        <div class="grid-line-v" style="left: 40%;"></div>
+        <div class="grid-line-v" style="left: 60%;"></div>
+        <div class="grid-line-v" style="left: 80%;"></div>
+        <div class="corner-marker tl"></div>
+        <div class="corner-marker tr"></div>
+        <div class="corner-marker bl"></div>
+        <div class="corner-marker br"></div>
+        <div style="position: absolute; top: 40px; width: 100%; display: flex; justify-content: space-between; padding: 0 60px; font-family: 'Roboto Mono', monospace; font-size: 14px; color: #666; z-index: 20;">
+            <p>SYSTEM.INIT: GR.9_IB_MYP</p>
+            <p>DATE: 2026-03-10</p>
+            <p>STATUS: ONLINE</p>
+        </div>
+        <div class="content-wrapper">
+            <div class="loading-bar-container">
+                <div class="loading-bar-fill"></div>
+            </div>
+            <div style="text-align: center; margin-bottom: 10px;">
+                <p class="subtitle-glow" style="font-size: 24px; letter-spacing: 2px; text-transform: uppercase;">Pitching the Future</p>
+            </div>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <p class="glitch-text" style="font-size: 72px; line-height: 1.1; margin: 0;">
+                    THE BLACK MIRROR<br/>
+                    <span style="font-weight: 300; font-size: 56px; color: #fff; text-shadow: none;">STORYBOARD PROJECT</span>
+                </p>
+            </div>
+            <div style="background-color: #1a1a1a; padding: 8px 16px; border: 1px solid #444; margin-bottom: 30px;">
+                <p style="font-family: 'Roboto Mono', monospace; font-size: 14px; color: #ccc; margin: 0;">
+                    <i class="fa-solid fa-globe mr-2"></i> GLOBAL CONTEXT: ORIENTATION IN PLACE AND TIME
+                </p>
+            </div>
+            <div class="terminal-box">
+                <div class="terminal-header">
+                    <span>&gt; STATEMENT_OF_INQUIRY.TXT</span>
+                    <span>READ_ONLY</span>
+                </div>
+                <p class="blinking-cursor" style="font-size: 20px; line-height: 1.5; color: #e0e0e0; margin: 0;">
+                    The development of the dystopian genre allows creators to explore civilization’s future, challenging our perspective on how we adapt to our evolving orientation in place and time.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="s2" class="slide-section">
+    <div class="slide-content">
+        <div class="scanline"></div>
+        <div style="display: flex; height: 100%;">
+            <div class="left-col">
+                <div class="grid-bg"></div>
+                <div class="role-card">
+                    <i class="fa-solid fa-user-astronaut icon-large glitch-hover"></i>
+                    <h3 class="role-title">CONCEPT ARTIST</h3>
+                    <p class="role-subtitle">ID: STUDENT_DIR_01</p>
+                    <div style="margin-top: 20px; border-top: 1px solid #333; padding-top: 15px;">
+                        <p style="font-family: 'Roboto Mono', monospace; font-size: 12px; color: #666; margin-bottom: 5px;">ACCESS LEVEL:</p>
+                        <p style="font-weight: 700; color: #00f0ff; letter-spacing: 1px;">DIRECTOR MODE</p>
+                    </div>
+                </div>
+                <div style="margin-top: 40px; text-align: left; width: 100%;">
+                    <p style="font-family: 'Roboto Mono', monospace; font-size: 12px; color: #666; margin-bottom: 10px;">
+                        <i class="fa-solid fa-crosshairs mr-2"></i>MISSION PARAMETERS
+                    </p>
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 14px; color: #aaa; line-height: 1.6;">
+                        <li style="margin-bottom: 8px;"><span style="color: #ff003c;">►</span> Pitch a new episode</li>
+                        <li style="margin-bottom: 8px;"><span style="color: #ff003c;">►</span> Explore 'Orientation in Place and Time'</li>
+                        <li style="margin-bottom: 8px;"><span style="color: #ff003c;">►</span> Create dystopian warning</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="right-col">
+                <h1>The Mission (GRASPS)</h1>
+                <h2><i class="fa-solid fa-terminal mr-2"></i>PROJECT BRIEFING</h2>
+                <div class="module">
+                    <span class="module-label">GOAL &amp; SITUATION</span>
+                    <p class="module-text">
+                        You are pitching a pilot episode to network producers (your class). You have exactly <strong>3 minutes</strong> in a "Greenlight Meeting" to sell your vision of a future gone wrong.
+                    </p>
+                </div>
+                <div class="module">
+                    <span class="module-label">AUDIENCE</span>
+                    <p class="module-text">
+                        Network Executives (Teacher) &amp; Production Peers (Classmates). They are looking for originality, visual storytelling, and deep social commentary.
+                    </p>
+                </div>
+                <div class="module" style="border-left: none; padding-left: 0;">
+                    <span class="module-label" style="margin-bottom: 15px; color: #fff;">REQUIRED PRODUCTS_</span>
+                    <div class="deliverables-box">
+                        <div class="deliverable-item">
+                            <i class="fa-solid fa-layer-group deliverable-icon"></i>
+                            <div>
+                                <p style="font-weight: 700; font-size: 16px; margin: 0 0 5px 0;">6-Panel Storyboard</p>
+                                <p style="font-size: 13px; color: #aaa; margin: 0 0 8px 0;">Visual blueprint of your narrative arc.</p>
+                                <span class="criteria-tag">CRITERION B</span>
+                            </div>
+                        </div>
+                        <div class="deliverable-item">
+                            <i class="fa-solid fa-microphone-lines deliverable-icon"></i>
+                            <div>
+                                <p style="font-weight: 700; font-size: 16px; margin: 0 0 5px 0;">Oral Defense</p>
+                                <p style="font-size: 13px; color: #aaa; margin: 0 0 8px 0;">3-minute pitch explaining your creative choices.</p>
+                                <span class="criteria-tag">CRITERIA A, C, D</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="s3" class="slide-section">
+    <div class="slide-content">
+        <div class="bg-grid"></div>
+        <header class="header">
+            <div class="title-block">
+                <h1>Director's Notes</h1>
+                <p>/// THE SECRET SAUCE: TECHNICAL SPECIFICATIONS</p>
+            </div>
+            <div class="header-meta">
+                <p>MODE: ANNOTATION</p>
+                <p>LAYERS: 3</p>
+            </div>
+        </header>
+        <div class="content-wrapper">
+            <div class="pillars-container">
+                <div class="pillar-card">
+                    <div class="pillar-icon"><i class="fa-solid fa-video"></i></div>
+                    <div class="pillar-content">
+                        <h3>1. Shot Type</h3>
+                        <p>Camera angle &amp; distance. Is it a <span class="spec-highlight">Close-up</span> to show emotion, or a <span class="spec-highlight">Wide Shot</span> to show isolation?</p>
+                    </div>
+                    <div class="corner tr"></div>
+                </div>
+                <div class="pillar-card">
+                    <div class="pillar-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                    <div class="pillar-content">
+                        <h3>2. Lighting / Color</h3>
+                        <p>Mood &amp; atmosphere. Clean <span class="spec-highlight">Pastels</span> for the "perfect" start vs. <span class="spec-highlight">Harsh Shadows</span> for the crisis.</p>
+                    </div>
+                </div>
+                <div class="pillar-card">
+                    <div class="pillar-icon"><i class="fa-solid fa-wave-square"></i></div>
+                    <div class="pillar-content">
+                        <h3>3. Audio / SFX</h3>
+                        <p>The unseen layer. Use <span class="spec-highlight">Silence</span> for tension or <span class="spec-highlight">Glitch Noises</span> to signal the breakdown.</p>
+                    </div>
+                    <div class="corner bl"></div>
+                </div>
+            </div>
+            <div class="spec-sheet-container">
+                <span class="section-label">NARRATIVE_BEAT_LOG.csv</span>
+                <div class="spec-header">
+                    <div class="col-beat">BEAT ID</div>
+                    <div class="col-shot">CAMERA (VISUAL)</div>
+                    <div class="col-light">LIGHTING / COLOR (MOOD)</div>
+                    <div class="col-sound">AUDIO / SFX (SOUNDSCAPE)</div>
+                </div>
+                <div class="spec-row">
+                    <div class="col-beat"><span class="beat-badge">01 INTRO</span></div>
+                    <div class="col-shot spec-text">Wide Establishing Shot</div>
+                    <div class="col-light spec-text">Clean, High-Key, Sterile White</div>
+                    <div class="col-sound spec-text">Soft, rhythmic UI hum. Calm.</div>
+                </div>
+                <div class="spec-row">
+                    <div class="col-beat"><span class="beat-badge">02 HOOK</span></div>
+                    <div class="col-shot spec-text">Medium Two-Shot</div>
+                    <div class="col-light spec-text">Bright, Balanced, Warm Pastels</div>
+                    <div class="col-sound spec-text">Cheerful "Ding!" notifications.</div>
+                </div>
+                <div class="spec-row">
+                    <div class="col-beat"><span class="beat-badge" style="border-color: #ffcc00; color: #ffcc00;">03 TURN</span></div>
+                    <div class="col-shot spec-text">Extreme Close-Up (Insert)</div>
+                    <div class="col-light spec-text">Sudden Flicker / Color Shift</div>
+                    <div class="col-sound spec-text">First digital <span class="spec-warn">glitch/crackle</span>.</div>
+                </div>
+                <div class="spec-row">
+                    <div class="col-beat"><span class="beat-badge">04 CRISIS</span></div>
+                    <div class="col-shot spec-text">Handheld / Dutch Angle</div>
+                    <div class="col-light spec-text">Low-Key, Heavy Shadows</div>
+                    <div class="col-sound spec-text">Layered noise, alarms, confusion.</div>
+                </div>
+                <div class="spec-row">
+                    <div class="col-beat"><span class="beat-badge" style="border-color: #ff003c; color: #ff003c;">05 CLIMAX</span></div>
+                    <div class="col-shot spec-text">Tight Close-Up on Eyes</div>
+                    <div class="col-light spec-text">Harsh Contrast (Chiaroscuro)</div>
+                    <div class="col-sound spec-text">Distorted voices or <span class="spec-warn">ear-ringing</span> tone.</div>
+                </div>
+                <div class="spec-row">
+                    <div class="col-beat"><span class="beat-badge">06 END</span></div>
+                    <div class="col-shot spec-text">Static Long Shot</div>
+                    <div class="col-light spec-text">Cold Palette (Blues/Greys)</div>
+                    <div class="col-sound spec-text">Absolute silence + single beep.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="s4" class="slide-section">
+    <div class="slide-content">
+        <div class="bg-grid"></div>
+        <header class="header">
+            <div class="header-title">
+                <h1>
+                    <span style="color: #666; margin-right: 10px;">EXAMPLE ///</span>
+                    <span class="nose-accent">NOSEDIVE</span>
+                </h1>
+            </div>
+            <div class="header-meta">
+                <p style="margin: 0;">EPISODE_REF: S03E01</p>
+                <p style="margin: 0; color: #ffb7b2;">NARRATIVE ARC: COMPLETE</p>
+            </div>
+        </header>
+        <div class="sb-grid" id="storyboardGrid">
+            <div class="panel-card">
+                <div class="panel-num">01</div>
+                <div class="visual-frame">
+                    <div class="image-upload-placeholder" onclick="triggerUpload(this)">
+                        <i class="fa-solid fa-camera mb-2"></i>
+                        <span style="font-size: 10px;">CLICK TO UPLOAD</span>
+                    </div>
+                    <img alt="Beat 1" class="panel-img" src="https://www.genspark.ai/api/files/s/5F5FNi9m"/>
+                </div>
+                <div class="panel-content">
+                    <span class="beat-label" contenteditable="true">1. The Intro (The "Perfect" Tech)</span>
+                    <p class="action-text" contenteditable="true">Lacie jogs through a pristine pastel-colored suburb, rating everyone she passes 5 stars via her contact lens interface.</p>
+                </div>
+            </div>
+            <div class="panel-card">
+                <div class="panel-num">02</div>
+                <div class="visual-frame">
+                    <div class="image-upload-placeholder" onclick="triggerUpload(this)">
+                        <i class="fa-solid fa-camera mb-2"></i>
+                        <span style="font-size: 10px;">CLICK TO UPLOAD</span>
+                    </div>
+                    <img alt="Beat 2" class="panel-img" src="https://www.genspark.ai/api/files/s/Y7gN3F2S"/>
+                </div>
+                <div class="panel-content">
+                    <span class="beat-label" contenteditable="true">2. The Hook (Happy Usage)</span>
+                    <p class="action-text" contenteditable="true">Lacie practices her smile in the mirror, obsessed with her 4.2 rating, hoping to reach 4.5 to qualify for an exclusive discount.</p>
+                </div>
+            </div>
+            <div class="panel-card">
+                <div class="panel-num">03</div>
+                <div class="visual-frame">
+                    <div class="image-upload-placeholder" onclick="triggerUpload(this)">
+                        <i class="fa-solid fa-camera mb-2"></i>
+                        <span style="font-size: 10px;">CLICK TO UPLOAD</span>
+                    </div>
+                    <img alt="Beat 3" class="panel-img" src="https://www.genspark.ai/api/files/s/cpZ97cjq"/>
+                </div>
+                <div class="panel-content">
+                    <span class="beat-label" contenteditable="true">3. The Turning Point (First Glitch)</span>
+                    <p class="action-text" contenteditable="true">Flight cancelled. Lacie loses her temper with the attendant. Security penalizes her outburst, dropping her rating to 3.1 instantly.</p>
+                </div>
+            </div>
+            <div class="panel-card">
+                <div class="panel-num">04</div>
+                <div class="visual-frame">
+                    <div class="image-upload-placeholder" onclick="triggerUpload(this)">
+                        <i class="fa-solid fa-camera mb-2"></i>
+                        <span style="font-size: 10px;">CLICK TO UPLOAD</span>
+                    </div>
+                    <img alt="Beat 4" class="panel-img" src="https://www.genspark.ai/api/files/s/kS4iRXNA"/>
+                </div>
+                <div class="panel-content">
+                    <span class="beat-label" contenteditable="true">4. The Crisis (Loss of Control)</span>
+                    <p class="action-text" contenteditable="true">Hitchhiking in a dirty truck. Covered in mud, phone battery dead. The pastel façade is gone; reality is gritty and grey.</p>
+                </div>
+            </div>
+            <div class="panel-card">
+                <div class="panel-num">05</div>
+                <div class="visual-frame">
+                    <div class="image-upload-placeholder" onclick="triggerUpload(this)">
+                        <i class="fa-solid fa-camera mb-2"></i>
+                        <span style="font-size: 10px;">CLICK TO UPLOAD</span>
+                    </div>
+                    <img alt="Beat 5" class="panel-img" src="https://www.genspark.ai/api/files/s/IZhQJiY4"/>
+                </div>
+                <div class="panel-content">
+                    <span class="beat-label" contenteditable="true">5. The Climax (The Dystopian Reality)</span>
+                    <p class="action-text" contenteditable="true">Crashing the wedding. Lacie, manic and filthy, gives a disastrous speech while being dragged out by security as guests watch in horror.</p>
+                </div>
+            </div>
+            <div class="panel-card">
+                <div class="panel-num">06</div>
+                <div class="visual-frame">
+                    <div class="image-upload-placeholder" onclick="triggerUpload(this)">
+                        <i class="fa-solid fa-camera mb-2"></i>
+                        <span style="font-size: 10px;">CLICK TO UPLOAD</span>
+                    </div>
+                    <img alt="Beat 6" class="panel-img" src="https://www.genspark.ai/api/files/s/AgmOAGzz"/>
+                </div>
+                <div class="panel-content">
+                    <span class="beat-label" contenteditable="true">6. The Cliffhanger (The Chilling End)</span>
+                    <p class="action-text" contenteditable="true">In a jail cell, stripped of technology. She screams insults at another prisoner, finally feeling free to be authentic without rating pressure.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section id="s5" class="slide-section">
+    <div class="slide-content">
+        <div class="scanline"></div>
+        <div style="display: flex; height: 100%;">
+            <div class="left-col">
+                <div class="grid-bg"></div>
+                <div class="role-card">
+                    <i class="fa-solid fa-microphone-lines icon-large glitch-hover"></i>
+                    <h3 class="role-title">THE PITCH</h3>
+                    <p class="role-subtitle">STATUS: RECORDING...</p>
+                    <div style="margin-top: 20px; border-top: 1px solid #333; padding-top: 15px;">
+                        <p style="font-family: 'Roboto Mono', monospace; font-size: 12px; color: #666; margin-bottom: 5px;">TIME LIMIT:</p>
+                        <p style="font-weight: 700; color: #ff003c; letter-spacing: 1px; font-size: 28px; margin: 0;">03:00</p>
+                    </div>
+                </div>
+            </div>
+            <div class="right-col">
+                <h1>Part 2: The Oral Defense</h1>
+                <h2><i class="fa-solid fa-play-circle mr-2"></i>PITCH STRUCTURE</h2>
+                <div class="module">
+                    <span class="module-label">NARRATIVE BEATS</span>
+                    <ul class="beat-list">
+                        <li class="beat-item">
+                            <span class="beat-title"><span style="color: #00f0ff;">01.</span> THE CHOICE</span>
+                            <p class="beat-desc">Why this technology? What human need or desire does it exploit? How does it connect to modern life?</p>
+                        </li>
+                        <li class="beat-item">
+                            <span class="beat-title"><span style="color: #00f0ff;">02.</span> SOCIAL COMMENTARY</span>
+                            <p class="beat-desc">What is the "Warning to Humanity"? Who is impacted most? Explain the consequences shown in your crisis/climax panels.</p>
+                        </li>
+                        <li class="beat-item">
+                            <span class="beat-title"><span style="color: #00f0ff;">03.</span> THE "AHA!" MOMENT</span>
+                            <p class="beat-desc">How did drawing the storyboard change your mind about our current "Orientation in Place and Time"?</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="module" style="border-left: none; padding-left: 0;">
+                    <span class="module-label" style="margin-bottom: 10px; color: #fff;">TIMING BREAKDOWN_</span>
+                    <div class="time-box">
+                        <div class="time-item"><span class="time-val">15s</span><p class="time-desc">Hook</p></div>
+                        <div class="time-item"><span class="time-val">60s</span><p class="time-desc">Choice</p></div>
+                        <div class="time-item"><span class="time-val">60s</span><p class="time-desc">Commentary</p></div>
+                        <div class="time-item"><span class="time-val">30s</span><p class="time-desc">Aha!</p></div>
+                        <div class="time-item"><span class="time-val">15s</span><p class="time-desc">Closing</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="s6" class="slide-section">
+    <div class="slide-content">
+        <div class="bg-pattern"></div>
+        <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+        <div class="top-ui">
+            <div class="ui-tag"><span class="rec-dot"></span><span>MODEL_REFLECTION: "NOSEDIVE"</span></div>
+            <div class="ui-tag" style="color: #666;"><span>EPISODE_ANALYSIS // S03E01</span></div>
+        </div>
+        <div class="floating-label">SYSTEM_DIAGNOSTIC_LOG_404</div>
+        <div class="content-wrapper">
+            <div class="quote-box">
+                <i class="fa-solid fa-quote-left" style="font-size: 40px; color: #333; position: absolute; top: -30px; left: -20px; z-index: -1;"></i>
+                <p class="quote-text">
+                    "When I sketched the forced smile in Panel 3, the eyes didn’t move. That tiny mismatch felt wrong—and I realized we’re at a <span class="highlight-glitch">turning point</span> where digital status is replacing human dignity."
+                </p>
+                <div class="quote-author">
+                    <div class="author-line"></div>
+                    <p class="author-name">Student Director, Grade 9</p>
+                </div>
+            </div>
+            <div class="analysis-panel">
+                <div class="analysis-icon"><i class="fa-solid fa-lightbulb"></i></div>
+                <div class="analysis-content">
+                    <h3>The "Aha!" Moment</h3>
+                    <p>A single visual choice—like <strong>dead eyes vs. wide smile</strong>—can reveal the system’s dehumanizing logic more powerfully than words alone.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="s7" class="slide-section">
+    <div class="slide-content">
+        <div class="bg-pattern"></div>
+        <header class="header">
+            <div class="title-group">
+                <h1><i class="fa-solid fa-list-check" style="margin-right: 15px; font-size: 28px; color: #666;"></i>Success Criteria</h1>
+                <p class="subtitle">/// MASTERY LEVEL: 7-8 BAND</p>
+            </div>
+            <div class="band-badge"><p style="margin: 0;">TOP BAND</p></div>
+        </header>
+        <div class="content-wrapper">
+            <div class="criteria-row">
+                <div class="row-id border-org"><i class="fa-solid fa-layer-group row-icon"></i><span class="row-code">CRIT_B</span></div>
+                <div class="row-title"><p class="criteria-name">Organizing</p><p class="criteria-sub">THE STORYBOARD</p></div>
+                <div class="row-desc"><p class="desc-text">Uses <span class="highlight">purposeful sequencing</span> and visual logic. Technical notes are <span class="highlight">complete &amp; specific</span>.</p></div>
+            </div>
+            <div class="criteria-row">
+                <div class="row-id border-ana"><i class="fa-solid fa-brain row-icon"></i><span class="row-code">CRIT_A</span></div>
+                <div class="row-title"><p class="criteria-name">Analyzing</p><p class="criteria-sub">THE REFLECTION</p></div>
+                <div class="row-desc"><p class="desc-text">Demonstrates <span class="highlight">insightful interpretation</span>. Provides nuanced commentary with <span class="highlight">precise evidence</span>.</p></div>
+            </div>
+            <div class="criteria-row">
+                <div class="row-id border-prod"><i class="fa-solid fa-pen-nib row-icon"></i><span class="row-code">CRIT_C</span></div>
+                <div class="row-title"><p class="criteria-name">Producing Text</p><p class="criteria-sub">THE PITCH CONTENT</p></div>
+                <div class="row-desc"><p class="desc-text">Maintains a <span class="highlight">cohesive 3-minute structure</span>. Uses a persuasive tone with varied vocabulary.</p></div>
+            </div>
+            <div class="criteria-row">
+                <div class="row-id border-lang"><i class="fa-solid fa-user-tie row-icon"></i><span class="row-code">CRIT_D</span></div>
+                <div class="row-title"><p class="criteria-name">Language</p><p class="criteria-sub">THE DELIVERY</p></div>
+                <div class="row-desc"><p class="desc-text">Speaks with a <span class="highlight">fluent, controlled voice</span>. Uses accurate media terminology.</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="s8" class="slide-section">
+    <div class="slide-content">
+        <div class="bg-tech"></div>
+        <header class="header">
+            <div class="header-title"><h1><i class="fa-solid fa-clipboard-list" style="margin-right:10px;"></i>Director's Cheat Sheet</h1><p class="header-subtitle">/// PRO_TIPS_MODULE_V3.0</p></div>
+            <div class="header-status"><p>ACCESS: DIRECTOR</p><p style="color: #00f0ff;">ONLINE</p></div>
+        </header>
+        <div class="content-grid">
+            <div class="tip-card"><div class="card-header"><div class="card-icon"><i class="fa-solid fa-book"></i></div><span class="card-title">Terminology</span></div><ul class="tip-list"><li class="tip-item"><span class="tip-bullet">&gt;</span><p class="tip-text">Use <span class="highlight">Low-Key Lighting</span> or <span class="highlight">Chiaroscuro</span>.</p></li></ul></div>
+            <div class="tip-card"><div class="card-header"><div class="card-icon"><i class="fa-solid fa-user-astronaut"></i></div><span class="card-title">Performance</span></div><ul class="tip-list"><li class="tip-item"><span class="tip-bullet">&gt;</span><p class="tip-text">Master the <span class="highlight">80/20 Rule</span> for eye contact.</p></li></ul></div>
+            <div class="tip-card"><div class="card-header"><div class="card-icon"><i class="fa-solid fa-eye"></i></div><span class="card-title">Visual Logic</span></div><ul class="tip-list"><li class="tip-item"><span class="tip-bullet">&gt;</span><p class="tip-text">Design for <span class="highlight">Contrast</span>. 1 idea per panel.</p></li></ul></div>
+            <div class="tip-card card-warning"><div class="card-header"><div class="card-icon"><i class="fa-solid fa-shield-halved"></i></div><span class="card-title">Ethics</span></div><ul class="tip-list"><li class="tip-item"><span class="tip-bullet">&gt;</span><p class="tip-text">Critique the <span class="highlight">System</span>, not the individual.</p></li></ul></div>
+        </div>
+    </div>
+</section>
+
+<section id="s9" class="slide-section">
+    <div class="slide-content">
+        <div class="bg-tech"></div>
+        <header class="header">
+            <div class="header-text"><h1><i class="fa-solid fa-flag-checkered" style="margin-right:10px;"></i>Closing Protocol</h1><p class="header-sub">/// READY TO PITCH THE FUTURE?</p></div>
+            <button class="btn-start"><i class="fa-solid fa-power-off" style="margin-right:5px;"></i> EXECUTE</button>
+        </header>
+        <div class="content-wrapper">
+            <div class="workflow-col" style="flex: 3; display: flex; flex-direction: column; justify-content: center;">
+                <div class="step-container">
+                    <div class="step-line"></div>
+                    <div class="step-item"><div class="step-num">01</div><div class="step-content"><p class="step-title">The Tech</p><p class="step-desc">Select your technology and define its promise.</p></div></div>
+                    <div class="step-item"><div class="step-num">02</div><div class="step-content"><p class="step-title">Thumbnailing</p><p class="step-desc">Sketch the 6 narrative beats.</p></div></div>
+                    <div class="step-item"><div class="step-num">03</div><div class="step-content"><p class="step-title">Annotation</p><p class="step-desc">Add technical notes under each panel.</p></div></div>
+                </div>
+            </div>
+            <div class="details-col" style="flex: 2; display: flex; flex-direction: column; gap: 25px;">
+                <div class="info-box"><div class="box-header"><i class="fa-solid fa-box-archive" style="margin-right:5px;"></i><p class="box-title">DELIVERABLES</p></div><ul class="checklist"><li class="check-item"><p>6-Panel Storyboard</p></li><li class="check-item"><p>3-Minute Oral Defense</p></li></ul></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="nav-controls">
+    <button class="template-toggle" id="templateToggle">Template Mode</button>
+    <button class="nav-btn" id="prevBtn" title="Previous Slide (Left Arrow)"><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="slide-indicator" id="slideIndicator">1 / 9</div>
+    <button class="nav-btn" id="nextBtn" title="Next Slide (Right Arrow)"><i class="fa-solid fa-chevron-right"></i></button>
+</div>
+
+<input type="file" id="fileInput" style="display: none;" accept="image/*">
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide-section');
+        const indicator = document.getElementById('slideIndicator');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const templateToggle = document.getElementById('templateToggle');
+        const fileInput = document.getElementById('fileInput');
+        let activeUploadTarget = null;
+
+        // Example data to restore when leaving template mode
+        const exampleData = Array.from(document.querySelectorAll('.panel-card')).map(card => ({
+            label: card.querySelector('.beat-label').textContent,
+            text: card.querySelector('.action-text').textContent,
+            img: card.querySelector('.panel-img').src
+        }));
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+            currentSlide = index;
+            indicator.textContent = `${index + 1} / ${slides.length}`;
+            updateScale();
+        }
+
+        prevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (currentSlide > 0) showSlide(currentSlide - 1);
+        });
+
+        nextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (currentSlide < slides.length - 1) showSlide(currentSlide + 1);
+        });
+
+        templateToggle.addEventListener('click', () => {
+            const isTemplate = document.body.classList.toggle('template-mode');
+            templateToggle.classList.toggle('active', isTemplate);
+            templateToggle.textContent = isTemplate ? 'Example Mode' : 'Template Mode';
+            
+            const cards = document.querySelectorAll('.panel-card');
+            if (isTemplate) {
+                cards.forEach(card => {
+                    card.querySelector('.beat-label').textContent = '[Click to Edit Title]';
+                    card.querySelector('.action-text').textContent = '[Click to Edit Action/Technical Notes]';
+                    card.querySelector('.panel-img').src = 'data:image/svg+xml;utf8,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="%231a1a1a"/><text x="50%" y="50%" font-family="Arial" font-size="12" fill="%23444" text-anchor="middle">IMAGE PLACEHOLDER</text></svg>';
+                });
+            } else {
+                cards.forEach((card, i) => {
+                    card.querySelector('.beat-label').textContent = exampleData[i].label;
+                    card.querySelector('.action-text').textContent = exampleData[i].text;
+                    card.querySelector('.panel-img').src = exampleData[i].img;
+                });
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target.isContentEditable) return;
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                if (currentSlide < slides.length - 1) showSlide(currentSlide + 1);
+            } else if (e.key === 'ArrowLeft') {
+                if (currentSlide > 0) showSlide(currentSlide - 1);
+            }
+        });
+
+        window.triggerUpload = (el) => {
+            activeUploadTarget = el.nextElementSibling;
+            fileInput.click();
+        };
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file && activeUploadTarget) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    activeUploadTarget.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function updateScale() {
+            const activeSlide = document.querySelector('.slide-section.active .slide-content');
+            if (!activeSlide) return;
+            
+            const winW = window.innerWidth;
+            const winH = window.innerHeight;
+            const scale = Math.min(winW / 1300, winH / 800);
+            
+            activeSlide.style.transform = `scale(${scale})`;
+            activeSlide.style.transformOrigin = 'center center';
+        }
+
+        window.addEventListener('resize', updateScale);
+        showSlide(0); // Initial call
+    });
+</script>
+
+</body>
+</html>
